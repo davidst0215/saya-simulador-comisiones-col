@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>Simulador Comisiones — MQS Colombia | SAYA</title>
+<style>
+:root{
+  --navy:#06141B;--navy-light:#11212D;--navy-mid:#253745;--slate:#4A5C6A;--silver:#9BA8AB;--saya-light:#CCD0CF;
+  --bg:#e8eaeb;--card:#ffffff;--card-alt:#f4f5f6;--border:#d0d3d4;--border-light:#e0e2e3;
+  --text:#06141B;--text-sec:#253745;--muted:#4A5C6A;--hint:#9BA8AB;
+  --green:#1a7a3a;--green-bg:#e6f5eb;--red:#b83232;--red-bg:#fce8e8;--orange:#8a6d1b;--orange-bg:#fdf3dd;--blue:#2a5f8f;--blue-bg:#e8f0f8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);padding:24px 30px;max-width:1440px;margin:0 auto;font-size:13px;-webkit-font-smoothing:antialiased}
+
+/* NAV BAR */
+.nav{background:var(--navy);color:#fff;padding:12px 22px;border-radius:10px;display:flex;align-items:center;gap:16px;margin-bottom:18px;font-size:.78rem}
+.nav .logo{font-weight:800;font-size:.9rem;letter-spacing:-.02em}
+.nav .sep{width:1px;height:18px;background:var(--slate)}
+.nav .title{color:var(--saya-light);font-weight:500}
+.nav .spacer{flex:1}
+.cur-tog{display:flex;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden}
+.cur-btn{padding:4px 12px;font-size:.65rem;font-weight:700;border:none;cursor:pointer;background:transparent;color:var(--saya-light);transition:all .12s;font-family:inherit}
+.cur-btn.on{background:#fff;color:var(--navy)}
+
+/* MODEL TABS */
+.mtabs{display:flex;gap:10px;margin-bottom:18px}
+.mtab{flex:1;padding:12px 14px;border-radius:10px;cursor:pointer;border:1.5px solid var(--border);background:var(--card);transition:all .15s;position:relative;overflow:hidden}
+.mtab:hover{border-color:var(--slate);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.mtab.on{border-color:var(--navy);background:var(--navy);color:#fff}
+.mtab.on .ds{color:var(--saya-light)}
+.mtab .ltr{position:absolute;top:4px;right:10px;font-size:2rem;font-weight:900;opacity:.05}
+.mtab.on .ltr{opacity:.12;color:var(--saya-light)}
+.mtab .bdg{display:inline-block;padding:1px 7px;border-radius:5px;font-size:.56rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.mtab[data-m="A"] .bdg{background:var(--green-bg);color:var(--green)}
+.mtab[data-m="B"] .bdg{background:var(--orange-bg);color:var(--orange)}
+.mtab[data-m="C"] .bdg{background:var(--blue-bg);color:var(--blue)}
+.mtab.on .bdg{background:rgba(255,255,255,.15);color:#fff}
+.mtab .tt{font-size:.84rem;font-weight:700;margin-bottom:2px}
+.mtab .ds{font-size:.66rem;color:var(--muted);line-height:1.35}
+
+/* PARAMS */
+.params{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:18px}
+.params-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.params-header h2{font-size:.8rem;font-weight:700;color:var(--text)}
+.presets{display:flex;gap:4px}
+.preset{padding:3px 10px;border-radius:5px;font-size:.62rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--muted);transition:all .12s}
+.preset:hover{border-color:var(--slate);color:var(--text)}
+.preset.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.params-grid{display:grid;grid-template-columns:180px 240px 1fr;gap:12px}
+.pcard{background:var(--card-alt);border:1px solid var(--border-light);border-radius:8px;padding:10px 12px}
+.pcard h3{font-size:.64rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;font-weight:700}
+.pg{margin-bottom:5px}
+.pg label{display:flex;justify-content:space-between;font-size:.72rem;color:var(--text-sec);margin-bottom:1px}
+.pg .v{color:var(--text);font-weight:700}
+.pg .hint{font-size:.6rem;color:var(--hint);margin-top:1px;line-height:1.2}
+input[type=range]{width:100%;accent-color:var(--navy);cursor:pointer;height:4px;margin:2px 0}
+
+/* ESCALERA TABLE */
+.esc-table{width:100%;border-collapse:collapse;font-size:.72rem}
+.esc-table th{text-align:left;padding:4px 8px;font-size:.6rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px;border-bottom:1.5px solid var(--border)}
+.esc-table td{padding:6px 8px;border-bottom:1px solid var(--border-light);vertical-align:middle}
+.esc-table .esc-range{display:flex;align-items:center;gap:6px}
+.esc-table .esc-range input{flex:1}
+.esc-table .esc-range .ev{min-width:50px;text-align:right;font-weight:700;font-size:.72rem;color:var(--text)}
+
+/* COLLAPSIBLE */
+.sec{margin-bottom:2px}
+.sec-h{display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:4px 0;font-size:.64rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;user-select:none;font-weight:700}
+.sec-h::after{content:'▸';font-size:.56rem;transition:transform .2s}
+.sec-h.open::after{transform:rotate(90deg)}
+.sec-b{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.sec-b.open{max-height:2000px}
+
+/* MODEL DESCRIPTION */
+.model-desc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:18px}
+.model-desc h3{font-size:.78rem;font-weight:700;margin-bottom:6px;color:var(--text)}
+.model-desc .flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.model-desc .step{background:var(--card-alt);border:1px solid var(--border-light);border-radius:6px;padding:5px 10px;font-size:.68rem;color:var(--text-sec);font-weight:500}
+.model-desc .arrow{color:var(--hint);font-size:.7rem}
+.model-desc .note{font-size:.66rem;color:var(--muted);line-height:1.4}
+
+/* OUTPUT TABS */
+.otabs{display:flex;gap:8px;margin-bottom:14px}
+.otab{padding:6px 16px;border-radius:7px;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;font-size:.72rem;font-weight:600;transition:all .12s}
+.otab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tpanel{display:none;flex-direction:column;gap:14px}
+.tpanel.on{display:flex}
+
+/* CARDS & TABLES */
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.card h2{font-size:.78rem;color:var(--text);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--border-light);font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:12px 14px}
+.kpi .l{font-size:.62rem;color:var(--muted);margin-bottom:3px;font-weight:500}
+.kpi .n{font-size:1.3rem;font-weight:800;line-height:1.1}
+.kpi .u{font-size:.6rem;color:var(--muted)}
+.kpi .s{font-size:.58rem;color:var(--hint);margin-top:3px}
+.cg .n{color:var(--green)}.cr .n{color:var(--red)}.co .n{color:var(--orange)}.ca .n{color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:.72rem}
+th{text-align:left;color:var(--muted);font-weight:600;padding:4px 6px;border-bottom:1.5px solid var(--border);font-size:.62rem;text-transform:uppercase;letter-spacing:.3px}
+td{padding:5px 6px;border-bottom:1px solid var(--border-light)}
+tr:last-child td{border-bottom:none}
+tr:hover{background:var(--card-alt)}
+.r{text-align:right}.b{font-weight:700}
+.tg{color:var(--green)}.tr{color:var(--red)}.to{color:var(--orange)}.ta{color:var(--navy)}
+.hl{background:var(--card-alt)}
+.tag{display:inline-block;padding:2px 7px;border-radius:5px;font-size:.6rem;font-weight:700}
+.tag.g{background:var(--green-bg);color:var(--green)}.tag.o{background:var(--orange-bg);color:var(--orange)}.tag.rd{background:var(--red-bg);color:var(--red)}
+.g2{display:grid;grid-template-columns:2fr 5fr;gap:14px}
+
+/* ANALYSIS */
+.surv{display:flex;align-items:flex-end;gap:3px;height:120px;border-left:1.5px solid var(--border);border-bottom:1.5px solid var(--border);padding:0 4px;margin-top:18px;margin-bottom:18px}
+.surv-b{flex:1;border-radius:3px 3px 0 0;transition:height .3s;position:relative;min-width:18px}
+.surv-b .sv{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:.5rem;color:var(--text);font-weight:600;white-space:nowrap}
+.surv-b .sm{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);font-size:.5rem;color:var(--muted)}
+.surv-b .sn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:.48rem;color:#fff;font-weight:700;white-space:nowrap}
+.impact-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.impact-box{background:var(--card-alt);border:1px solid var(--border-light);border-radius:7px;padding:8px 10px}
+.impact-box .ib-l{font-size:.6rem;color:var(--muted);font-weight:500;margin-bottom:2px}
+.impact-box .ib-v{font-size:1rem;font-weight:800;line-height:1.2}
+.impact-box .ib-s{font-size:.58rem;color:var(--hint);margin-top:2px;line-height:1.2}
+.cohort-flow{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:8px;padding:8px 10px;background:var(--card-alt);border:1px solid var(--border-light);border-radius:7px}
+.cf-step{text-align:center;min-width:44px}
+.cf-step .cf-m{font-size:.54rem;color:var(--muted);font-weight:500}
+.cf-step .cf-n{font-size:.78rem;font-weight:800}
+.cf-step .cf-r{font-size:.52rem;color:var(--hint)}
+.cf-arr{color:var(--hint);font-size:.6rem}
+.cf-lost{font-size:.52rem;color:var(--red);font-weight:600;margin-top:1px}
+.wf{display:flex;flex-direction:column;gap:5px}
+.wf-r{display:flex;align-items:center;gap:8px}
+.wf-l{width:100px;font-size:.68rem;text-align:right;color:var(--muted);font-weight:500}
+.wf-bw{flex:1;height:22px;background:var(--card-alt);border-radius:4px;overflow:hidden;border:1px solid var(--border-light)}
+.wf-bf{height:100%;border-radius:3px;display:flex;align-items:center;padding:0 8px;font-size:.62rem;font-weight:700;color:#fff;transition:width .3s}
+.delta{font-size:.68rem;font-weight:700}.delta.pos{color:var(--green)}.delta.neg{color:var(--red)}.delta.neu{color:var(--orange)}
+
+@media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}.mtabs{flex-direction:column}.params-grid{grid-template-columns:1fr!important}.g2{grid-template-columns:1fr!important}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="logo">SAYA</div>
+  <div class="sep"></div>
+  <div class="title">Simulador de Comisiones — Frente de Reactivaciones Colombia</div>
+  <div class="spacer"></div>
+  <div class="cur-tog">
+    <button class="cur-btn" onclick="setCur('COP')">COP</button>
+    <button class="cur-btn on" onclick="setCur('USD')">USD</button>
+  </div>
+</div>
+
+<!-- MODEL TABS -->
+<div class="mtabs">
+  <div class="mtab on" data-m="A" onclick="go('A')"><div class="ltr">A</div><div class="bdg">Réplica Perú</div><div class="tt">Cuota + Negociación</div><div class="ds">Precio teórico fijo con dcto máximo por segmento. Escalera volumen + ingresos.</div></div>
+  <div class="mtab" data-m="B" onclick="go('B')"><div class="ltr">B</div><div class="bdg">Máxima conversión</div><div class="tt">Descuento sobre C_Adm</div><div class="ds">Sin cuota de reingreso. Dcto temporal sobre cuota mensual. Solo escalera volumen.</div></div>
+  <div class="mtab" data-m="C" onclick="go('C')"><div class="ltr">C</div><div class="bdg">Recomendado</div><div class="tt">Híbrido</div><div class="ds">ALTA/MEDIA pagan cuota con negociación. BAJA recibe dcto sobre C_Adm.</div></div>
+</div>
+
+<!-- MODEL FLOW DESCRIPTION -->
+<div class="model-desc" id="model_desc"></div>
+
+<!-- PARAMS -->
+<div class="params">
+  <div class="params-header">
+    <h2>Parámetros</h2>
+    <div class="presets">
+      <button class="preset" onclick="loadPreset('conservador')">Conservador</button>
+      <button class="preset on" onclick="loadPreset('base')">Base</button>
+      <button class="preset" onclick="loadPreset('agresivo')">Agresivo</button>
+      <button class="preset" onclick="loadPreset('peru')">Perú Real</button>
+    </div>
+  </div>
+  <div class="params-grid">
+    <div class="pcard"><h3>Operación</h3>
+      <div class="pg"><label>Reactivaciones / mes <span class="v" id="d_react">15</span></label><input type="range" id="react" min="1" max="50" value="15" oninput="calc()"></div>
+      <div class="pg"><label>Asesores <span class="v" id="d_ases">1</span></label><input type="range" id="ases" min="1" max="10" value="1" oninput="calc()"></div>
+      <div class="pg"><label>C_Adm promedio <span id="d_cadm_u">COP</span> <span class="v" id="d_cadm">218,000</span></label><input type="range" id="cadm" min="100000" max="400000" step="5000" value="218000" oninput="calc()"></div>
+      <div class="pg"><label>Factor de caída <span class="v" id="d_chf">100%</span></label><input type="range" id="chf" min="0" max="200" value="100" oninput="calc()"><div class="hint">0%=sin caída · 100%=datos reales · 200%=doble caída</div></div>
+      <div class="pg"><label>Horizonte meses <span class="v" id="d_hor">12</span></label><input type="range" id="hor" min="3" max="36" value="12" oninput="calc()"></div>
+      <div class="pg"><label>TC COP/USD <span class="v" id="d_tc">4,300</span></label><input type="range" id="tc" min="3500" max="5000" step="50" value="4300" oninput="calc()"></div>
+    </div>
+    <div class="pcard"><h3 style="display:flex;justify-content:space-between;align-items:center">Conversión por segmento <button onclick="setPeruRates()" style="font-size:.52rem;padding:2px 8px;border-radius:4px;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;font-weight:600;font-family:inherit">Tasas Perú</button></h3>
+      <div class="hint" style="margin-bottom:8px">Tasa de conversión del pool → determina el mix de las <b id="d_rT2">15</b> react/mes.</div>
+      <div class="pg"><label>ALTA <span class="v" id="d_cva">25%</span></label><input type="range" id="cva" min="1" max="60" value="25" oninput="calc()"><div class="hint">Perú: 31.4% · Pool: 544</div></div>
+      <div class="pg"><label>MEDIA <span class="v" id="d_cvm">3%</span></label><input type="range" id="cvm" min="0.5" max="20" step="0.5" value="3" oninput="calc()"><div class="hint">Perú: 3.6% · Pool: 1,955</div></div>
+      <div class="pg"><label>BAJA <span class="v" id="d_cvb">0.5%</span></label><input type="range" id="cvb" min="0.1" max="10" step="0.1" value="0.5" oninput="calc()"><div class="hint">Perú: 0.5% · Pool: 1,846</div></div>
+      <div style="margin-top:8px;padding:6px 8px;background:var(--card-alt);border:1px solid var(--border-light);border-radius:6px">
+        <div style="font-size:.58rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px">Mix resultante</div>
+        <div style="display:flex;gap:4px">
+          <div style="flex:1;text-align:center;font-size:.6rem;line-height:1.4"><div style="font-weight:800;color:var(--green)" id="d_mixA">68%</div><div style="color:var(--hint)"><span id="d_nA2">10</span> react</div></div>
+          <div style="flex:1;text-align:center;font-size:.6rem;line-height:1.4"><div style="font-weight:800;color:var(--orange)" id="d_mixM">28%</div><div style="color:var(--hint)"><span id="d_nM2">4</span> react</div></div>
+          <div style="flex:1;text-align:center;font-size:.6rem;line-height:1.4"><div style="font-weight:800;color:var(--red)" id="d_mixB">4%</div><div style="color:var(--hint)"><span id="d_nB2">1</span> react</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="pcard" id="pcard_model"></div>
+  </div>
+</div>
+
+<!-- OUTPUT -->
+<div class="otabs">
+  <button class="otab on" onclick="showTab('summary')">Resumen</button>
+  <button class="otab" onclick="showTab('detail')">Detalle</button>
+</div>
+<div id="tab-summary" class="tpanel on"></div>
+<div id="tab-detail" class="tpanel"></div>
+
+<script>
+let M='A',activeTab='summary',CUR='USD';
+const $=id=>document.getElementById(id),V=id=>{try{return parseFloat($(id).value)}catch(e){return 0}};
+const F=n=>n.toLocaleString('es-CO',{maximumFractionDigits:0});
+const F2=(n,d=2)=>n.toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d});
+function setCur(c){CUR=c;document.querySelectorAll('.cur-btn').forEach(b=>b.classList.toggle('on',b.textContent===c));saveState(M);$('pcard_model').innerHTML=sideHTML();restoreState(M);calc()}
+function cF(cop,d=0){const v=CUR==='COP'?cop:cop/V('tc');return'$'+(d>0?F2(v,d):F(Math.round(v)))}
+function cU(){return CUR}
+function dC(v){return CUR==='COP'?F(Math.round(v)):F2(v/V('tc'))}
+function dU(v){return CUR==='USD'?F2(v):F(Math.round(v*V('tc')))}
+const TC_PEN=3.7;
+function dP(pen){return CUR==='USD'?'$'+F2(pen/TC_PEN):'$'+F(Math.round(pen/TC_PEN*V('tc')))}
+function setPeruRates(){$('cva').value=31;$('cvm').value=3.5;$('cvb').value=0.5;calc()}
+
+const STATE={A:{},B:{},C:{}};
+function saveState(m){const s={};document.querySelectorAll('#pcard_model input[type=range]').forEach(i=>{s[i.id]=i.value});STATE[m]=s}
+function restoreState(m){const s=STATE[m];if(!s)return;Object.entries(s).forEach(([id,val])=>{const el=$(id);if(el)el.value=val})}
+function togSec(el){el.classList.toggle('open');el.nextElementSibling.classList.toggle('open')}
+function showTab(n){activeTab=n;document.querySelectorAll('.otab').forEach(t=>t.classList.toggle('on',t.textContent.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").startsWith(n.substring(0,3))));document.querySelectorAll('.tpanel').forEach(p=>p.classList.remove('on'));$('tab-'+n).classList.add('on')}
+function go(m){saveState(M);M=m;document.querySelectorAll('.mtab').forEach(t=>t.classList.toggle('on',t.dataset.m===m));$('pcard_model').innerHTML=sideHTML();restoreState(M);calc()}
+const PRESETS={conservador:{react:10},base:{react:15},agresivo:{react:25},peru:{react:18}};
+function loadPreset(n){document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('on',b.textContent.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").startsWith(n.substring(0,4))));const p=PRESETS[n];if(p)Object.entries(p).forEach(([k,v])=>{const el=$(k);if(el)el.value=v});calc()}
+const SURV_BASE={1:1,2:1,3:1,4:1,5:.86,6:.69,7:.57,8:.40,9:.10,10:.05,11:.03,12:.02};
+function survRate(m,f){if(f===undefined)f=V('chf')/100;const base=SURV_BASE[Math.min(m,12)]||.02;return Math.max(0,Math.min(1,1-f*(1-base)))}
+function getVT(p){return[{lo:0,hi:V(p+'vt1'),c:V(p+'vc1')},{lo:V(p+'vt1')+1,hi:V(p+'vt2'),c:V(p+'vc2')},{lo:V(p+'vt2')+1,hi:V(p+'vt3'),c:V(p+'vc3')},{lo:V(p+'vt3')+1,hi:9999,c:V(p+'vc4')}]}
+function getIT(p){return[{lo:0,hi:V(p+'it1'),c:V(p+'ic1')/100},{lo:V(p+'it1'),hi:V(p+'it2'),c:V(p+'ic2')/100},{lo:V(p+'it2'),hi:999999,c:V(p+'ic3')/100}]}
+function cV(tr,n){for(const t of tr)if(n>=t.lo&&n<=t.hi)return t.c*n;return tr[tr.length-1].c*n}
+function cVU(tr,n){for(const t of tr)if(n>=t.lo&&n<=t.hi)return t.c;return tr[tr.length-1].c}
+function cI(tr,u,tc){for(const t of tr)if(u>=t.lo&&u<t.hi)return t.c*u*tc;return tr[tr.length-1].c*u*tc}
+function cIP(tr,u){for(const t of tr)if(u>=t.lo&&u<t.hi)return t.c;return tr[tr.length-1].c}
+
+function volBox(p){return`
+  <table class="esc-table">
+    <tr><th>Reactivaciones</th><th>Comisión por react (${cU()})</th><th style="width:60px;text-align:center;color:var(--hint);font-weight:400">Perú (${cU()})</th></tr>
+    <tr><td>0 – <span class="v" id="d_${p}vt1">13</span><div class="esc-range"><input type="range" id="${p}vt1" min="3" max="20" value="13" oninput="calc()"></div></td><td><div class="esc-range"><input type="range" id="${p}vc1" min="5000" max="60000" step="1000" value="17000" oninput="calc()"><span class="ev" id="d_${p}vc1">17,000</span></div></td><td style="text-align:center;color:var(--hint);font-size:.65rem">${dP(15)}</td></tr>
+    <tr><td><span class="v" id="d_${p}vt1b"></span> – <span class="v" id="d_${p}vt2">18</span><div class="esc-range"><input type="range" id="${p}vt2" min="8" max="30" value="18" oninput="calc()"></div></td><td><div class="esc-range"><input type="range" id="${p}vc2" min="5000" max="80000" step="1000" value="22000" oninput="calc()"><span class="ev" id="d_${p}vc2">22,000</span></div></td><td style="text-align:center;color:var(--hint);font-size:.65rem">${dP(19)}</td></tr>
+    <tr><td><span class="v" id="d_${p}vt2b"></span> – <span class="v" id="d_${p}vt3">24</span><div class="esc-range"><input type="range" id="${p}vt3" min="15" max="40" value="24" oninput="calc()"></div></td><td><div class="esc-range"><input type="range" id="${p}vc3" min="5000" max="100000" step="1000" value="25000" oninput="calc()"><span class="ev" id="d_${p}vc3">25,000</span></div></td><td style="text-align:center;color:var(--hint);font-size:.65rem">${dP(22)}</td></tr>
+    <tr><td><span class="v" id="d_${p}vt3p">25</span>+</td><td><div class="esc-range"><input type="range" id="${p}vc4" min="5000" max="120000" step="1000" value="26000" oninput="calc()"><span class="ev" id="d_${p}vc4">26,000</span></div></td><td style="text-align:center;color:var(--hint);font-size:.65rem">${dP(23)}</td></tr>
+  </table>`}
+
+function ingBox(p){return`
+  <table class="esc-table">
+    <tr><th>Ingreso adicional (${cU()})</th><th>% Comisión</th><th style="width:50px;text-align:center;color:var(--hint);font-weight:400">Perú</th></tr>
+    <tr><td>$0 – $<span class="v" id="d_${p}it1">50</span><div class="esc-range"><input type="range" id="${p}it1" min="10" max="100" value="50" oninput="calc()"></div></td><td><div class="esc-range"><input type="range" id="${p}ic1" min="5" max="50" value="15" oninput="calc()"><span class="ev" id="d_${p}ic1">15</span>%</div></td><td style="text-align:center;color:var(--hint);font-size:.65rem">15%</td></tr>
+    <tr><td>$<span class="v" id="d_${p}it1b"></span> – $<span class="v" id="d_${p}it2">100</span><div class="esc-range"><input type="range" id="${p}it2" min="30" max="200" value="100" oninput="calc()"></div></td><td><div class="esc-range"><input type="range" id="${p}ic2" min="5" max="60" value="25" oninput="calc()"><span class="ev" id="d_${p}ic2">25</span>%</div></td><td style="text-align:center;color:var(--hint);font-size:.65rem">25%</td></tr>
+    <tr><td>$<span class="v" id="d_${p}it2p">101</span>+</td><td><div class="esc-range"><input type="range" id="${p}ic3" min="10" max="70" value="40" oninput="calc()"><span class="ev" id="d_${p}ic3">40</span>%</div></td><td style="text-align:center;color:var(--hint);font-size:.65rem">40%</td></tr>
+  </table>
+  <div class="hint" style="margin-top:4px">Umbrales en USD. TC PEN/USD: ${TC_PEN}</div>`}
+
+function secW(t,c,o=true){return`<div class="sec"><div class="sec-h ${o?'open':''}" onclick="togSec(this)">${t}</div><div class="sec-b ${o?'open':''}">${c}</div></div>`}
+
+function sideHTML(){
+  if(M==='A') return`<h3 style="font-size:.76rem;font-weight:700;margin-bottom:8px">Modelo A — Configuración</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div>
+        <div style="font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Cuota de reactivación</div>
+        <div class="pg"><label>Precio teórico (${cU()}) <span class="v" id="d_Apt">$38</span></label><input type="range" id="Apt" min="10" max="80" value="38" oninput="calc()"><div class="hint">Lo que debería pagar el cliente. En Perú el teórico es ~$81 pero cobran ~$28</div></div>
+        <div class="pg"><label>Dcto máx ALTA <span class="v" id="d_Ada">30%</span> → piso <span class="v" id="d_Apa">$26.60</span></label><input type="range" id="Ada" min="0" max="70" value="30" oninput="calc()"><div class="hint">Perú: 50%</div></div>
+        <div class="pg"><label>Dcto máx MEDIA <span class="v" id="d_Adm">40%</span> → piso <span class="v" id="d_Apm">$22.80</span></label><input type="range" id="Adm" min="0" max="70" value="40" oninput="calc()"><div class="hint">Perú: 55%</div></div>
+        <div class="pg"><label>Dcto máx BAJA <span class="v" id="d_Adb">50%</span> → piso <span class="v" id="d_Apb">$19.00</span></label><input type="range" id="Adb" min="0" max="70" value="50" oninput="calc()"><div class="hint">Perú: 60%</div></div>
+        <div class="pg"><label>% cobro sobre piso <span class="v" id="d_Asp">100%</span></label><input type="range" id="Asp" min="80" max="200" value="100" oninput="calc()"><div class="hint">100% = cobra el piso exacto. Mayor = cobra más → genera ingreso adicional</div></div>
+      </div>
+      <div>
+        <div style="font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Comisión del asesor</div>
+        ${secW('Escalera por volumen',volBox('A'))}
+        ${secW('Escalera por ingresos adicionales',ingBox('A'),false)}
+      </div>
+    </div>`;
+  if(M==='B') return`<h3 style="font-size:.76rem;font-weight:700;margin-bottom:8px">Modelo B — Configuración</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div>
+        <div style="font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Descuento sobre C_Adm</div>
+        <div class="pg"><label>ALTA: <span class="v" id="d_dBa">10%</span> × <span class="v" id="d_dBam">2</span> meses</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input type="range" id="dBa" min="0" max="50" value="10" oninput="calc()"><input type="range" id="dBam" min="1" max="6" value="2" oninput="calc()"></div></div>
+        <div class="pg"><label>MEDIA: <span class="v" id="d_dBm">15%</span> × <span class="v" id="d_dBmm">2</span> meses</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input type="range" id="dBm" min="0" max="50" value="15" oninput="calc()"><input type="range" id="dBmm" min="1" max="6" value="2" oninput="calc()"></div></div>
+        <div class="pg"><label>BAJA: <span class="v" id="d_dBb">20%</span> × <span class="v" id="d_dBbm">1</span> mes</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input type="range" id="dBb" min="0" max="60" value="20" oninput="calc()"><input type="range" id="dBbm" min="1" max="6" value="1" oninput="calc()"></div></div>
+        <div class="pg"><label>Tope de descuento <span class="v" id="d_dBmax">25%</span></label><input type="range" id="dBmax" min="5" max="60" value="25" oninput="calc()"><div class="hint">Descuento máximo permitido. Perú: 50-60%. Acá más conservador</div></div>
+      </div>
+      <div>
+        <div style="font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Comisión del asesor</div>
+        ${secW('Escalera por volumen',volBox('B'))}
+      </div>
+    </div>`;
+  return`<h3 style="font-size:.76rem;font-weight:700;margin-bottom:8px">Modelo C — Configuración</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div>
+        <div style="font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Cuota de reactivación (ALTA + MEDIA)</div>
+        <div class="pg"><label>Precio teórico (${cU()}) <span class="v" id="d_Cpt">$38</span></label><input type="range" id="Cpt" min="10" max="80" value="38" oninput="calc()"></div>
+        <div class="pg"><label>Dcto máx ALTA <span class="v" id="d_Cda">30%</span> → piso <span class="v" id="d_Cpa">$26.60</span></label><input type="range" id="Cda" min="0" max="70" value="30" oninput="calc()"></div>
+        <div class="pg"><label>Dcto máx MEDIA <span class="v" id="d_Cdm">40%</span> → piso <span class="v" id="d_Cpm">$22.80</span></label><input type="range" id="Cdm" min="0" max="70" value="40" oninput="calc()"></div>
+        <div class="pg"><label>% cobro sobre piso <span class="v" id="d_Csp">100%</span></label><input type="range" id="Csp" min="80" max="200" value="100" oninput="calc()"></div>
+        <div style="font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:10px 0 6px">Descuento C_Adm (solo BAJA)</div>
+        <div class="pg"><label>Dcto <span class="v" id="d_dCb">20%</span> × <span class="v" id="d_dCbm">1</span> mes</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input type="range" id="dCb" min="0" max="60" value="20" oninput="calc()"><input type="range" id="dCbm" min="1" max="6" value="1" oninput="calc()"></div></div>
+      </div>
+      <div>
+        <div style="font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Comisión del asesor</div>
+        ${secW('Escalera por volumen',volBox('C'))}
+        ${secW('Escalera por ingresos adicionales (ALTA+MEDIA)',ingBox('C'),false)}
+      </div>
+    </div>`;
+}
+
+function getPM(p,tc,wb){const pt=V(p+'pt'),pc=pt*tc,dA=V(p+'da')/100,dM=V(p+'dm')/100,dB=wb?V(p+'db')/100:0,sp=V(p+'sp')/100;const pA=pc*(1-dA),pM=pc*(1-dM),pB=wb?pc*(1-dB):0;const cA=pA*sp,cM=pM*sp,cB=wb?pB*sp:0;return{pt,pc,dA,dM,dB,pA,pM,pB,cA,cM,cB,iA:Math.max(0,cA-pA),iM:Math.max(0,cM-pM),iB:wb?Math.max(0,cB-pB):0,sp}}
+
+function run(m,rT,cadm,perm,nA,nM,nB,tc,rpa){
+  let iR=0,cD=0,cT=0,segs=[];
+  if(m==='A'){const p=getPM('A',tc,true),ia=(nA*p.iA+nM*p.iM+nB*p.iB)/tc;iR=nA*p.cA+nM*p.cM+nB*p.cB;const vt=getVT('A'),cv=cV(vt,rpa)*V('ases'),cu=cVU(vt,rpa),it=getIT('A'),ci=cI(it,ia,tc)*V('ases');cT=cv+ci;segs=[{s:'ALTA',n:nA,pt:p.pc,piso:p.pA,cobro:p.cA,ia:p.iA,d:p.dA,dm:0},{s:'MEDIA',n:nM,pt:p.pc,piso:p.pM,cobro:p.cM,ia:p.iM,d:p.dM,dm:0},{s:'BAJA',n:nB,pt:p.pc,piso:p.pB,cobro:p.cB,ia:p.iB,d:p.dB,dm:0}];return{iR,cD,cT,segs,ia,cv:cv/V('ases'),ci:ci/V('ases'),cu,ip:cIP(it,ia),ptU:p.pt}}
+  if(m==='B'){const da=V('dBa')/100,dam=V('dBam'),dm=V('dBm')/100,dmm=V('dBmm'),db=V('dBb')/100,dbm=V('dBbm'),dMx=V('dBmax')/100;const ea=Math.min(da,dMx),em=Math.min(dm,dMx),eb=Math.min(db,dMx);cD=nA*cadm*ea*dam+nM*cadm*em*dmm+nB*cadm*eb*dbm;const vt=getVT('B'),cv=cV(vt,rpa)*V('ases'),cu=cVU(vt,rpa);cT=cv;segs=[{s:'ALTA',n:nA,pt:0,piso:0,cobro:0,ia:0,d:ea,dm:dam},{s:'MEDIA',n:nM,pt:0,piso:0,cobro:0,ia:0,d:em,dm:dmm},{s:'BAJA',n:nB,pt:0,piso:0,cobro:0,ia:0,d:eb,dm:dbm}];return{iR,cD,cT,segs,ia:0,cv:cv/V('ases'),ci:0,cu,ip:0,ptU:0}}
+  const p=getPM('C',tc,false),ia=(nA*p.iA+nM*p.iM)/tc;iR=nA*p.cA+nM*p.cM;const db=V('dCb')/100,dbm=V('dCbm');cD=nB*cadm*db*dbm;const vt=getVT('C'),cv=cV(vt,rpa)*V('ases'),cu=cVU(vt,rpa),it=getIT('C'),ci=cI(it,ia,tc)*V('ases');cT=cv+ci;segs=[{s:'ALTA',n:nA,pt:p.pc,piso:p.pA,cobro:p.cA,ia:p.iA,d:p.dA,dm:0},{s:'MEDIA',n:nM,pt:p.pc,piso:p.pM,cobro:p.cM,ia:p.iM,d:p.dM,dm:0},{s:'BAJA',n:nB,pt:0,piso:0,cobro:0,ia:0,d:db,dm:dbm}];return{iR,cD,cT,segs,ia,cv:cv/V('ases'),ci:ci/V('ases'),cu,ip:cIP(it,ia),ptU:p.pt}
+}
+
+function updL(tc){
+  const _rT=V('react')*V('ases'),_cvA=V('cva'),_cvM=V('cvm'),_cvB=V('cvb');
+  const _wA=544*_cvA/100,_wM=1955*_cvM/100,_wB=1846*_cvB/100,_wT=_wA+_wM+_wB;
+  const _rA=_wT>0?_wA/_wT:0,_rM=_wT>0?_wM/_wT:0,_rB=_wT>0?_wB/_wT:0;
+  $('d_react').textContent=V('react');$('d_ases').textContent=V('ases');$('d_cadm').textContent=dC(V('cadm'));$('d_cadm_u').textContent=cU();$('d_chf').textContent=V('chf')+'%';$('d_hor').textContent=V('hor');$('d_tc').textContent=F(tc);
+  $('d_cva').textContent=_cvA+'%';$('d_cvm').textContent=_cvM+'%';$('d_cvb').textContent=_cvB+'%';
+  $('d_rT2').textContent=_rT;$('d_mixA').textContent=Math.round(_rA*100)+'%';$('d_mixM').textContent=Math.round(_rM*100)+'%';$('d_mixB').textContent=Math.round(_rB*100)+'%';
+  $('d_nA2').textContent=Math.round(_rT*_rA);$('d_nM2').textContent=Math.round(_rT*_rM);$('d_nB2').textContent=_rT-Math.round(_rT*_rA)-Math.round(_rT*_rM);
+  ['A','B','C'].forEach(p=>{try{
+    const t1=V(p+'vt1'),t2=V(p+'vt2'),t3=V(p+'vt3');
+    $('d_'+p+'vt1').textContent=t1;$('d_'+p+'vc1').textContent=dC(V(p+'vc1'));
+    $('d_'+p+'vt2').textContent=t2;$('d_'+p+'vc2').textContent=dC(V(p+'vc2'));
+    $('d_'+p+'vt3').textContent=t3;$('d_'+p+'vc3').textContent=dC(V(p+'vc3'));
+    $('d_'+p+'vt3p').textContent=t3+1;$('d_'+p+'vc4').textContent=dC(V(p+'vc4'));
+    try{$('d_'+p+'vt1b').textContent=t1+1;$('d_'+p+'vt2b').textContent=t2+1}catch(e){}
+  }catch(e){}try{
+    const i1=V(p+'it1'),i2=V(p+'it2');
+    $('d_'+p+'it1').textContent=dU(i1);$('d_'+p+'ic1').textContent=V(p+'ic1');
+    $('d_'+p+'it2').textContent=dU(i2);$('d_'+p+'ic2').textContent=V(p+'ic2');
+    $('d_'+p+'it2p').textContent=dU(i2+1);$('d_'+p+'ic3').textContent=V(p+'ic3');
+    try{$('d_'+p+'it1b').textContent=i1+1}catch(e){}
+  }catch(e){}});
+  try{const pt=V('Apt');$('d_Apt').textContent='$'+dU(pt);$('d_Ada').textContent=V('Ada')+'%';$('d_Adm').textContent=V('Adm')+'%';$('d_Adb').textContent=V('Adb')+'%';$('d_Asp').textContent=V('Asp')+'%';$('d_Apa').textContent='$'+dU(pt*(1-V('Ada')/100));$('d_Apm').textContent='$'+dU(pt*(1-V('Adm')/100));$('d_Apb').textContent='$'+dU(pt*(1-V('Adb')/100))}catch(e){}
+  try{$('d_dBa').textContent=V('dBa')+'%';$('d_dBam').textContent=V('dBam');$('d_dBm').textContent=V('dBm')+'%';$('d_dBmm').textContent=V('dBmm');$('d_dBb').textContent=V('dBb')+'%';$('d_dBbm').textContent=V('dBbm');$('d_dBmax').textContent=V('dBmax')+'%'}catch(e){}
+  try{const pt=V('Cpt');$('d_Cpt').textContent='$'+dU(pt);$('d_Cda').textContent=V('Cda')+'%';$('d_Cdm').textContent=V('Cdm')+'%';$('d_Csp').textContent=V('Csp')+'%';$('d_Cpa').textContent='$'+dU(pt*(1-V('Cda')/100));$('d_Cpm').textContent='$'+dU(pt*(1-V('Cdm')/100));$('d_dCb').textContent=V('dCb')+'%';$('d_dCbm').textContent=V('dCbm')}catch(e){}
+}
+
+function updDesc(){
+  const descs={
+    A:`<h3>Modelo A — Cuota de Reactivación + Negociación</h3>
+      <div class="flow"><span class="step">Precio teórico fijo ($${V('Apt')||38} USD)</span><span class="arrow">→</span><span class="step">Dcto máx por segmento</span><span class="arrow">→</span><span class="step">Piso = precio × (1-dcto)</span><span class="arrow">→</span><span class="step">Asesor negocia entre piso y precio</span><span class="arrow">→</span><span class="step">Si cobra > piso = ingreso adicional</span></div>
+      <div class="note"><b>Comisión asesor:</b> Escalera de volumen (a más reactivaciones, más cobra por cada una) + Escalera de ingresos adicionales (% sobre lo cobrado arriba del piso). Replica la mecánica exacta de Perú pero con descuentos menores (30-50% vs 50-60%).</div>`,
+    B:`<h3>Modelo B — Descuento temporal sobre C_Adm</h3>
+      <div class="flow"><span class="step">Cliente no paga cuota</span><span class="arrow">→</span><span class="step">Recibe dcto temporal en su C_Adm</span><span class="arrow">→</span><span class="step">Después de N meses paga cuota completa</span></div>
+      <div class="note"><b>Comisión asesor:</b> Solo escalera de volumen. No hay cuota que negociar ni ingreso adicional. El incentivo para el cliente es cero barrera de entrada. Los descuentos (10-20%) son mucho menores que Perú (65%).</div>`,
+    C:`<h3>Modelo C — Híbrido (Recomendado)</h3>
+      <div class="flow"><span class="step">ALTA + MEDIA</span><span class="arrow">→</span><span class="step">Pagan cuota fija ($${V('Cpt')||38} USD) con dcto por segmento</span><span class="arrow">→</span><span class="step">Escalera volumen + ingresos</span></div>
+      <div class="flow"><span class="step">BAJA</span><span class="arrow">→</span><span class="step">No paga cuota</span><span class="arrow">→</span><span class="step">Recibe dcto temporal en C_Adm</span><span class="arrow">→</span><span class="step">Solo escalera volumen</span></div>
+      <div class="note"><b>Lo mejor de ambos:</b> Genera ingreso donde se puede (ALTA/MEDIA tienen compromiso demostrado) y maximiza conversión donde se necesita (BAJA necesita más incentivo).</div>`
+  };
+  $('model_desc').innerHTML=descs[M];
+}
+
+let LC={};
+function calc(){
+  const react=V('react'),ases=V('ases'),cadm=V('cadm'),chf=V('chf')/100,hor=V('hor'),tc=V('tc');
+  const POOL_A=544,POOL_M=1955,POOL_B=1846;
+  const cvA=V('cva')/100,cvM=V('cvm')/100,cvB=V('cvb')/100;
+  const wA=POOL_A*cvA,wM=POOL_M*cvM,wB=POOL_B*cvB,wT=wA+wM+wB;
+  const rA=wT>0?wA/wT:0,rM=wT>0?wM/wT:0,rB=wT>0?wB/wT:0;
+  updL(tc);updDesc();
+  const rT=react*ases,nA=Math.round(rT*rA),nM=Math.round(rT*rM),nB=rT-nA-nM;
+  const r=run(M,rT,cadm,chf,nA,nM,nB,tc,react);
+  // Ingreso recurrente con supervivencia real por cohorte
+  // Al mes m, total vivos = sum de cada cohorte c (1..m): rT * survRate(m-c+1)
+  let iCadm=0,totalActivos=0;
+  for(let m=1;m<=hor;m++){let vivos=0;for(let c=1;c<=m;c++)vivos+=rT*survRate(m-c+1,chf);iCadm+=vivos*cadm;if(m===hor)totalActivos=vivos}
+  const iRP=r.iR*hor,comP=r.cT*hor,dctoP=r.cD*hor,iT=iRP+iCadm,cosT=comP+dctoP,neto=iT-cosT;
+  let pbMes=hor+1,iA=0,cA=0;for(let m=1;m<=hor;m++){let vM=0;for(let c=1;c<=m;c++)vM+=rT*survRate(m-c+1,chf);iA+=r.iR+vM*cadm;cA+=r.cT+r.cD;if(iA>=cA&&pbMes>hor){pbMes=m;break}}
+  LC={r,react,ases,cadm,chf,hor,tc,rA,rM,rB,rT,nA,nM,nB,iCadm,iRP,comP,dctoP,iT,cosT,neto,totalActivos,roi:cosT>0?neto/cosT:0,cxr:rT>0?r.cT/rT:0,cobrU:rT>0?r.iR/rT:0,pb:pbMes};
+  renderSummary();renderDetail();
+}
+
+function renderSummary(){const{r,hor,rT,chf,iRP,iCadm,iT,comP,dctoP,neto,roi,pb,tc,cadm,cxr,cobrU,totalActivos}=LC;
+  const cohort=rT;
+  let sv='<div class="surv">';for(let m=1;m<=12;m++){const s=survRate(m,chf),n=Math.round(cohort*s),cl=s>=.7?'var(--green)':s>=.3?'var(--orange)':'var(--red)';sv+=`<div class="surv-b" style="height:${Math.max(s*100,2)}%;background:${cl}">${s>=.08&&s<1?`<div class="sv">${Math.round(s*100)}%</div>`:''}${s>=.25?`<div class="sn">${n}</div>`:''}<div class="sm">${m}</div></div>`}sv+='</div>';
+  // Business impact calculations for one cohort over 12 months
+  let cumCadm=0,cumLost=0;const milestones=[3,6,9,12];const msData={};
+  for(let m=1;m<=12;m++){const alive=Math.round(cohort*survRate(m,chf));const dead=cohort-alive;cumCadm+=alive*cadm;cumLost+=dead*cadm;if(milestones.includes(m))msData[m]={alive,dead,pct:survRate(m,chf),cumCadm,cumLost}}
+  // Cohort flow: key months
+  const keyMonths=[1,3,5,6,8,10,12];
+  let cfHTML='<div class="cohort-flow">';keyMonths.forEach((m,i)=>{const s=survRate(m,chf),alive=Math.round(cohort*s);cfHTML+=`<div class="cf-step"><div class="cf-m">Mes ${m}</div><div class="cf-n ${s>=.5?'tg':s>=.2?'to':'tr'}">${alive}</div><div class="cf-r">${cF(alive*cadm)}/mes</div></div>`;if(i<keyMonths.length-1)cfHTML+='<div class="cf-arr">→</div>'});cfHTML+='</div>';
+  // Impact boxes
+  const alive6=msData[6],alive12=msData[12];
+  const impHTML=`<div class="impact-grid">
+    <div class="impact-box"><div class="ib-l">Activos al mes 6</div><div class="ib-v ${alive6.pct>=.5?'tg':'tr'}">${alive6.alive} <span style="font-size:.7rem;font-weight:500">/ ${cohort}</span></div><div class="ib-s">Generan ${cF(alive6.alive*cadm)}/mes en C_Adm</div></div>
+    <div class="impact-box"><div class="ib-l">Activos al mes 12</div><div class="ib-v tr">${alive12.alive} <span style="font-size:.7rem;font-weight:500">/ ${cohort}</span></div><div class="ib-s">Generan ${cF(alive12.alive*cadm)}/mes en C_Adm</div></div>
+    <div class="impact-box"><div class="ib-l">C_Adm acumulada por cohorte (12m)</div><div class="ib-v tg">${cF(cumCadm)}</div><div class="ib-s">Ingreso real considerando churn</div></div>
+    <div class="impact-box"><div class="ib-l">Ingreso perdido por churn (12m)</div><div class="ib-v tr">${cF(cumLost)}</div><div class="ib-s">${Math.round(cumLost/(cumCadm+cumLost)*100)}% del ingreso potencial se pierde</div></div>
+  </div>`;
+  $('tab-summary').innerHTML=`
+    <div class="kpis">
+      <div class="kpi cg"><div class="l">Beneficio neto (${hor}m)</div><div class="n">${cF(neto)}</div><div class="u">${cU()}</div></div>
+      <div class="kpi ${roi>3?'cg':roi>1.5?'co':'cr'}"><div class="l">ROI</div><div class="n">${F2(roi,1)}x</div><div class="u">retorno por $1 invertido</div></div>
+      <div class="kpi ca"><div class="l">Reactivados (${hor}m)</div><div class="n">${F(rT*hor)}</div><div class="u">${F(Math.round(totalActivos))} activos al final</div></div>
+      <div class="kpi ${pb<=1?'cg':pb<=3?'co':'cr'}"><div class="l">Payback programa</div><div class="n">${pb>hor?'>'+hor:'mes '+pb}</div><div class="s">Mes donde ingresos acum. > costos acum.</div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><h2>Estado de resultados (${hor} meses)</h2><table>
+        <tr><th>Concepto</th><th class="r">${cU()}</th><th class="r">%</th></tr>
+        <tr><td>Ingreso cuotas reactivación</td><td class="r tg">${cF(iRP)}</td><td class="r">${iT>0?F2(iRP/iT*100,1):'0'}%</td></tr>
+        <tr><td>Ingreso recurrente C_Adm</td><td class="r tg">${cF(iCadm)}</td><td class="r">${iT>0?F2(iCadm/iT*100,1):'0'}%</td></tr>
+        <tr class="hl"><td class="b tg">TOTAL INGRESOS</td><td class="r b tg">${cF(iT)}</td><td class="r b">100%</td></tr>
+        <tr><td colspan="3" style="height:3px"></td></tr>
+        <tr><td>(-) Comisiones</td><td class="r tr">${cF(comP)}</td><td class="r">${iT>0?F2(comP/iT*100,1):'0'}%</td></tr>
+        <tr><td>(-) Descuentos C_Adm</td><td class="r tr">${cF(dctoP)}</td><td class="r">${iT>0?F2(dctoP/iT*100,1):'0'}%</td></tr>
+        <tr class="hl"><td class="b ${neto>=0?'tg':'tr'}">BENEFICIO NETO</td><td class="r b ${neto>=0?'tg':'tr'}">${cF(neto)}</td><td class="r b">${iT>0?F2(neto/iT*100,1):'0'}%</td></tr>
+      </table></div>
+      <div class="card"><h2>Supervivencia e impacto en negocio</h2>
+        <div class="hint" style="margin-bottom:6px">Cohorte de <b>${cohort}</b> reactivados/mes. Datos reales Colombia.</div>
+        ${sv}${cfHTML}${impHTML}
+      </div>
+    </div>`}
+
+function renderDetail(){const{r,react,ases,rT,cadm,chf,tc,cxr,cobrU,pb,rA,rM,rB,hor}=LC;
+  $('tab-detail').innerHTML=`
+    <div class="card"><h2>Detalle por segmento</h2><table>
+      <tr><th>Seg.</th><th class="r">N</th><th class="r">Precio</th><th class="r">Piso</th><th class="r">Cobro</th><th class="r">Ing. adic.</th><th class="r">Dcto C_Adm</th></tr>
+      ${r.segs.map(s=>`<tr><td><span class="tag ${s.s==='ALTA'?'g':s.s==='MEDIA'?'o':'rd'}">${s.s}</span></td><td class="r">${s.n}</td><td class="r">${s.pt>0?cF(s.pt,2):'—'}</td><td class="r">${s.piso>0?cF(s.piso,2):'—'}</td><td class="r b">${s.cobro>0?cF(s.cobro,2):'Gratis'}</td><td class="r ${s.ia>0?'tg':''}">${s.ia>0?cF(s.ia,2):'—'}</td><td class="r">${s.dm>0?Math.round(s.d*100)+'%×'+s.dm+'m':'—'}</td></tr>`).join('')}
+    </table></div>
+    <div class="g2">
+      <div class="card"><h2>Comisión del asesor (${react} react/mes)</h2><table>
+        <tr><th>Componente</th><th class="r">${cU()}</th></tr>
+        <tr><td>Volumen (${react}×${cF(r.cu)})</td><td class="r b">${cF(r.cv)}</td></tr>
+        <tr><td>Ingresos adic. (${Math.round((r.ip||0)*100)}%)</td><td class="r b">${cF(r.ci||0)}</td></tr>
+        <tr class="hl"><td class="b">Total / asesor / mes</td><td class="r b tg">${cF(r.cT/ases)}</td></tr>
+      </table></div>
+      <div class="card"><h2>Colombia vs Perú (USD)</h2>
+        ${(()=>{const pe={cobro:28,com:5.37,comPct:9.7,pb:1,cadm:56};const cobrUsd=cobrU/tc,cC=cxr/tc,cP=cadm>0?cxr/cadm*100:0;
+        function d(c,p,inv=false){const x=c-p;const cl=Math.abs(x)<0.5?'neu':((inv?x<0:x>0)?'pos':'neg');return`<span class="delta ${cl}">${x>0?'+':''}${F2(x,1)}</span>`}
+        return`<table>
+          <tr><th>Métrica</th><th class="r">Colombia</th><th class="r">Perú</th><th class="r">Delta</th></tr>
+          <tr><td>C_Adm mensual</td><td class="r b">$${F2(cadm/tc)}</td><td class="r">$${pe.cadm}</td><td class="r">${d(cadm/tc,pe.cadm)}</td></tr>
+          <tr><td>Cliente paga</td><td class="r b">$${F2(cobrUsd)}</td><td class="r">$${pe.cobro}</td><td class="r">${d(cobrUsd,pe.cobro)}</td></tr>
+          <tr><td>Comisión/react</td><td class="r b">$${F2(cC)}</td><td class="r">$${pe.com}</td><td class="r">${d(cC,pe.com,true)}</td></tr>
+          <tr><td>Comisión % C_Adm</td><td class="r b">${F2(cP,1)}%</td><td class="r">${pe.comPct}%</td><td class="r">${d(cP,pe.comPct,true)}</td></tr>
+          <tr><td>Ingreso neto/react</td><td class="r b tg">$${F2(cobrUsd-cC)}</td><td class="r">$22.63</td><td class="r">${d(cobrUsd-cC,22.63)}</td></tr>
+          <tr><td>Payback programa</td><td class="r b">${pb>hor?'>'+hor:pb} meses</td><td class="r">${pe.pb} mes</td><td class="r">${d(pb,pe.pb,true)}</td></tr>
+        </table>`})()}
+      </div>
+    </div>
+    <div class="card"><h2>Sensibilidad por volumen (12 meses)</h2><table>
+      <tr><th>Escenario</th><th class="r">React/mes</th><th class="r">Cobro prom.</th><th class="r">Com. asesor/mes</th><th class="r">Beneficio 12m (${cU()})</th><th class="r">ROI</th></tr>
+      ${[{l:'Pesimista',rv:5},{l:'Conservador',rv:10},{l:'Base',rv:15},{l:'Optimista',rv:20},{l:'Máximo',rv:30}].map(({l,rv})=>{const n2A=Math.round(rv*rA),n2M=Math.round(rv*rM),n2B=rv-n2A-n2M,r2=run(M,rv,cadm,chf,n2A,n2M,n2B,tc,rv);let ic=0;for(let m=1;m<=12;m++){let vv=0;for(let c=1;c<=m;c++)vv+=rv*survRate(m-c+1,chf);ic+=vv*cadm}const it=r2.iR*12+ic,ct=(r2.cT+r2.cD)*12,bn=it-ct,ro=ct>0?bn/ct:0,act=rv===rT;return`<tr ${act?'class="hl"':''}><td class="${act?'b':''}">${l}${act?' ◀':''}</td><td class="r">${rv}</td><td class="r">${cF(rv>0?r2.iR/rv:0,2)}</td><td class="r">${cF(r2.cT)}</td><td class="r ${bn>=0?'tg':'tr'} b">${cF(bn)}</td><td class="r">${F2(ro,1)}x</td></tr>`}).join('')}
+    </table></div>`}
+
+$('pcard_model').innerHTML=sideHTML();calc();
+</script>
+</body>
+</html>
